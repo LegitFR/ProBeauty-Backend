@@ -435,9 +435,9 @@ async function getGlobalServiceRevenue(
   const result = await prisma.$queryRaw<ServiceRevenueResult[]>`
     SELECT
       COALESCE(SUM(s.price), 0) as total_revenue,
-      COUNT(b.id) as booking_count
+      COUNT(DISTINCT b.id) as booking_count
     FROM bookings b
-    INNER JOIN services s ON b.service_id = s.id
+    INNER JOIN services s ON s.id = ANY(b.service_ids)
     WHERE b.status IN ('COMPLETED', 'CONFIRMED')
       AND b.start_time >= ${startDate}
       AND b.start_time <= ${endDate}
@@ -512,9 +512,9 @@ async function getRevenueTrends(
       SELECT
         DATE_TRUNC(${truncInterval}, b.start_time) as period,
         COALESCE(SUM(s.price), 0) as revenue,
-        COUNT(*) as count
+        COUNT(DISTINCT b.id) as count
       FROM bookings b
-      INNER JOIN services s ON b.service_id = s.id
+      INNER JOIN services s ON s.id = ANY(b.service_ids)
       WHERE b.status IN ('COMPLETED', 'CONFIRMED')
         AND b.start_time >= ${startDate}
         AND b.start_time <= ${endDate}
@@ -562,7 +562,7 @@ async function getTopServicesByRevenue(
       COUNT(b.id) as booking_count,
       COALESCE(AVG(s.price), 0) as average_price
     FROM bookings b
-    INNER JOIN services s ON b.service_id = s.id
+    INNER JOIN services s ON s.id = ANY(b.service_ids)
     WHERE b.status IN ('COMPLETED', 'CONFIRMED')
       AND b.start_time >= ${startDate}
       AND b.start_time <= ${endDate}
