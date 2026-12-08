@@ -190,6 +190,8 @@ export const deleteUserAccount = async (userId: string) => {
     prisma.favourite.deleteMany({ where: { userId } }),
     prisma.salonFavourite.deleteMany({ where: { userId } }),
     prisma.review.deleteMany({ where: { userId } }),
+    prisma.reviewReport.deleteMany({ where: { reporterId: userId } }),
+    prisma.userBlock.deleteMany({ where: { OR: [{ blockerId: userId }, { blockedId: userId }] } }),
     prisma.staffReview.deleteMany({ where: { userId } }),
     prisma.cart.deleteMany({ where: { userId } }),
     prisma.user.update({

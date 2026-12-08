@@ -36,6 +36,9 @@ model User {
   staffReviews  StaffReview[]
   ownedSalons   Salon[]
   staffProfiles Staff[]
+  reviewReports ReviewReport[]
+  blocksMade     UserBlock[] @relation("blocker")
+  blocksReceived UserBlock[] @relation("blocked")
 
   @@map("users")
 }
@@ -217,12 +220,39 @@ model Review {
   salon     Salon    @relation(fields: [salonId], references: [id], onDelete: Cascade)
   service   Service? @relation(fields: [serviceId], references: [id], onDelete: Cascade)
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reports   ReviewReport[]
 
   @@index([userId])
   @@index([salonId])
   @@index([serviceId])
   @@index([productId])
   @@map("reviews")
+}
+
+model ReviewReport {
+  id         String   @id @default(cuid())
+  reviewId   String   @map("review_id")
+  reporterId String   @map("reporter_id")
+  reason     String
+  createdAt  DateTime @default(now()) @map("created_at")
+  review     Review   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  reporter   User     @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+
+  @@unique([reviewId, reporterId])
+  @@index([reporterId])
+  @@map("review_reports")
+}
+
+model UserBlock {
+  id        String   @id @default(cuid())
+  blockerId String   @map("blocker_id")
+  blockedId String   @map("blocked_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  blocker   User     @relation("blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked   User     @relation("blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@unique([blockerId, blockedId])
+  @@map("user_blocks")
 }
 
 model Cart {

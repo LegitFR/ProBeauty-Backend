@@ -1,6 +1,7 @@
 import { prisma } from '@/configs/db';
 import { BOOKING_STATUS } from '@/constants/bookingStatus';
 import { AppError } from '@/utils/AppError';
+import { assertCleanText } from '@/utils/contentFilter';
 
 interface CreateStaffReviewData {
   userId: string;
@@ -47,6 +48,8 @@ export async function updateStaffRatingAggregates(staffId: string): Promise<void
  */
 export async function createStaffReview(data: CreateStaffReviewData) {
   const { userId, staffId, bookingId, rating, comment } = data;
+
+  assertCleanText(comment);
 
   const booking = await prisma.booking.findUnique({
     where: { id: bookingId },
@@ -205,6 +208,8 @@ export async function updateStaffReview(id: string, userId: string, data: Update
   if (review.userId !== userId) {
     throw new AppError('Unauthorized: You can only update your own reviews', 403);
   }
+
+  assertCleanText(data.comment);
 
   const updated = await prisma.$transaction(async (tx) => {
     const result = await tx.staffReview.update({

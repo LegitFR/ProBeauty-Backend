@@ -1,5 +1,7 @@
 import { prisma } from '@/configs/db';
+import { getHiddenReviewsFilter } from '@/services/moderationService';
 import { AppError } from '@/utils/AppError';
+import { assertCleanText } from '@/utils/contentFilter';
 
 interface CreateReviewData {
   userId: string;
@@ -25,6 +27,8 @@ interface GetReviewsFilters {
  */
 export async function createReview(data: CreateReviewData) {
   const { userId, salonId, serviceId, productId, rating, comment } = data;
+
+  assertCleanText(comment);
 
   // Verify salon exists
   const salon = await prisma.salon.findUnique({
@@ -143,14 +147,19 @@ export async function getReviewById(id: string) {
 /**
  * Get reviews by salon ID with pagination
  */
-export async function getReviewsBySalonId(salonId: string, filters?: GetReviewsFilters) {
+export async function getReviewsBySalonId(
+  salonId: string,
+  filters?: GetReviewsFilters,
+  viewerId?: string
+) {
   const page = filters?.page || 1;
   const limit = filters?.limit || 10;
   const skip = (page - 1) * limit;
+  const where = { salonId, ...(viewerId ? await getHiddenReviewsFilter(viewerId) : {}) };
 
   const [reviews, total] = await Promise.all([
     prisma.review.findMany({
-      where: { salonId },
+      where,
       skip,
       take: limit,
       include: {
@@ -175,12 +184,12 @@ export async function getReviewsBySalonId(salonId: string, filters?: GetReviewsF
       },
       orderBy: { createdAt: 'desc' },
     }),
-    prisma.review.count({ where: { salonId } }),
+    prisma.review.count({ where }),
   ]);
 
   // Calculate average rating for the salon
   const avgResult = await prisma.review.aggregate({
-    where: { salonId },
+    where,
     _avg: {
       rating: true,
     },
@@ -264,6 +273,8 @@ export async function updateReview(id: string, userId: string, data: UpdateRevie
     throw new AppError('Unauthorized: You can only update your own reviews', 403);
   }
 
+  assertCleanText(data.comment);
+
   return prisma.review.update({
     where: { id },
     data,
@@ -299,7 +310,7 @@ export async function updateReview(id: string, userId: string, data: UpdateRevie
 /**
  * Delete a review by ID
  */
-export async function deleteReview(id: string, userId: string) {
+export async function deleteReview(id: string, userId: string, role?: string) {
   // Check if review exists and belongs to the user
   const review = await prisma.review.findUnique({
     where: { id },
@@ -309,7 +320,8 @@ export async function deleteReview(id: string, userId: string) {
     throw new AppError('Review not found', 404);
   }
 
-  if (review.userId !== userId) {
+  // Admins can remove reported reviews written by other people.
+  if (review.userId !== userId && role?.toLowerCase() !== 'admin') {
     throw new AppError('Unauthorized: You can only delete your own reviews', 403);
   }
 

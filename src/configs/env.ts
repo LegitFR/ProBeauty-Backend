@@ -46,6 +46,8 @@ const envSchema = z.object({
     .default('https://www.vendus.pt/ws/v1.1'),
   VENDUS_DOCUMENT_TYPE: z.string().min(1, 'VENDUS_DOCUMENT_TYPE is required').default('FS'),
   VENDUS_MODE: z.enum(['normal', 'tests']).default('normal'),
+  // Receives review reports and user blocks so they can be moderated.
+  SUPPORT_EMAIL: z.string().email().default('support@probeautyapp.com'),
   BACKEND_PUBLIC_URL: z.string().url('BACKEND_PUBLIC_URL must be a valid URL'),
   FRONTEND_APP_URL: z.string().url('FRONTEND_APP_URL must be a valid URL'),
 });

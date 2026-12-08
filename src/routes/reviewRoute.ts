@@ -7,8 +7,10 @@ import {
   getMyReviews,
   updateReview,
   deleteReview,
+  reportReview,
+  blockReviewAuthor,
 } from '@/controllers/reviewController';
-import { authenticate } from '@/middlewares/auth/authenticate';
+import { authenticate, identifyViewer } from '@/middlewares/auth/authenticate';
 import { validateRequest } from '@/middlewares/validateRequest';
 import {
   createReviewSchema,
@@ -16,6 +18,7 @@ import {
   reviewIdParamsSchema,
   salonIdParamsSchema,
   reviewQuerySchema,
+  reportReviewSchema,
 } from '@/schemas/reviewSchema';
 
 const router = Router();
@@ -41,6 +44,7 @@ router.get('/user/me', authenticate, validateRequest({ query: reviewQuerySchema 
  */
 router.get(
   '/salon/:salonId',
+  identifyViewer,
   validateRequest({ params: salonIdParamsSchema, query: reviewQuerySchema }),
   getReviewsBySalon
 );
@@ -77,6 +81,30 @@ router.delete(
   authenticate,
   validateRequest({ params: reviewIdParamsSchema }),
   deleteReview
+);
+
+/**
+ * @route   POST /api/v1/reviews/:id/report
+ * @desc    Report a review for moderation
+ * @access  Private
+ */
+router.post(
+  '/:id/report',
+  authenticate,
+  validateRequest({ params: reviewIdParamsSchema, body: reportReviewSchema }),
+  reportReview
+);
+
+/**
+ * @route   POST /api/v1/reviews/:id/block-author
+ * @desc    Block the author of a review
+ * @access  Private
+ */
+router.post(
+  '/:id/block-author',
+  authenticate,
+  validateRequest({ params: reviewIdParamsSchema }),
+  blockReviewAuthor
 );
 
 export default router;

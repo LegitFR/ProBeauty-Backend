@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 
+import * as moderationService from '@/services/moderationService';
 import * as reviewService from '@/services/reviewService';
 
 export async function createReview(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -66,7 +67,7 @@ export async function getReviewsBySalon(
       limit: limit ? Number(limit) : undefined,
     };
 
-    const result = await reviewService.getReviewsBySalonId(salonId, filters);
+    const result = await reviewService.getReviewsBySalonId(salonId, filters, req.user?.id);
 
     res.status(200).json({
       success: true,
@@ -141,9 +142,45 @@ export async function deleteReview(req: Request, res: Response, next: NextFuncti
   }
 
   try {
-    await reviewService.deleteReview(id, userId);
+    await reviewService.deleteReview(id, userId, req.user?.role);
 
     res.status(200).json({ success: true, message: 'Review deleted successfully' });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function reportReview(req: Request, res: Response, next: NextFunction): Promise<void> {
+  const userId = req.user?.id;
+
+  if (!userId) {
+    res.status(401).json({ success: false, message: 'Authentication required' });
+    return;
+  }
+
+  try {
+    await moderationService.reportReview(req.params.id, userId, req.body.reason);
+    res.status(201).json({ success: true, message: 'Review reported' });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function blockReviewAuthor(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  const userId = req.user?.id;
+
+  if (!userId) {
+    res.status(401).json({ success: false, message: 'Authentication required' });
+    return;
+  }
+
+  try {
+    await moderationService.blockReviewAuthor(req.params.id, userId);
+    res.status(201).json({ success: true, message: 'User blocked' });
   } catch (error) {
     next(error);
   }

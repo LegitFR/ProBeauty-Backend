@@ -59,6 +59,30 @@ export const authenticate = async (
   }
 };
 
+/**
+ * For public routes: records who is asking, if they sent a token, and never rejects.
+ * Only use it to hide content from that person, never to grant access. An expired
+ * token still identifies them, so their blocked users stay hidden.
+ */
+export const identifyViewer = (req: Request, _res: Response, next: NextFunction): void => {
+  const token = req.headers.authorization?.startsWith('Bearer ')
+    ? req.headers.authorization.split(' ')[1]
+    : null;
+
+  if (token) {
+    try {
+      const decoded = jwt.verify(token, ACCESS_SECRET_KEY, { ignoreExpiration: true }) as {
+        userId: string;
+        role: string;
+      };
+      req.user = { id: decoded.userId, role: decoded.role };
+    } catch {
+      // Invalid token: treat the request as anonymous.
+    }
+  }
+  next();
+};
+
 export const authorize =
   (roles: string[]) =>
   (req: Request, res: Response, next: NextFunction): void => {

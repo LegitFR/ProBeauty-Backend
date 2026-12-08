@@ -24,6 +24,11 @@ export const updateReviewSchema: AnyZodObject = z.object({
   comment: z.string().max(1000, 'Comment must not exceed 1000 characters').optional(),
 });
 
+// Schema for reporting a review
+export const reportReviewSchema: AnyZodObject = z.object({
+  reason: z.enum(['spam', 'offensive', 'false', 'other']),
+});
+
 // Schema for review ID parameter
 export const reviewIdParamsSchema: AnyZodObject = z.object({
   id: z.string().cuid('Invalid review ID format'),
