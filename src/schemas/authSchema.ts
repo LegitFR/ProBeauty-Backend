@@ -48,6 +48,14 @@ export const refreshTokenSchema: AnyZodObject = z.object({
   refreshToken: z.string().min(1, 'Refresh token is required'),
 });
 
+export const appleAuthSchema: AnyZodObject = z.object({
+  identityToken: z.string().min(1, 'Apple identity token is required'),
+  // Raw nonce that was hashed (SHA-256) and sent to Apple when signing in.
+  nonce: z.string().min(1).optional(),
+  // Apple only returns the user's name to the app on the first sign-in.
+  fullName: z.string().trim().min(1).max(100).optional(),
+});
+
 export const googleAuthSchema: AnyZodObject = z.object({
   idToken: z.string().min(1, 'Google ID token is required'),
 });

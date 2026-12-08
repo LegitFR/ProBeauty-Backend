@@ -27,6 +27,8 @@ const envSchema = z.object({
   GOOGLE_WEB_CLIENT_ID: z.string().min(1, 'GOOGLE_WEB_CLIENT_ID is required'),
   GOOGLE_ANDROID_CLIENT_ID: z.string().min(1, 'GOOGLE_ANDROID_CLIENT_ID is required'),
   GOOGLE_IOS_CLIENT_ID: z.string().min(1, 'GOOGLE_IOS_CLIENT_ID is required'),
+  // Bundle ID of the iOS app; it is the audience of Sign in with Apple identity tokens.
+  APPLE_CLIENT_ID: z.string().min(1).default('com.probeautyapp.ios'),
   STRIPE_SECRET_KEY: z.string().min(1, 'STRIPE_SECRET_KEY is required').optional(),
   STRIPE_WEBHOOK_SECRET: z.string().min(1, 'STRIPE_WEBHOOK_SECRET is required').optional(),
   IFTHENPAY_CCARD_KEY: z.string().min(1, 'IFTHENPAY_CCARD_KEY is required'),

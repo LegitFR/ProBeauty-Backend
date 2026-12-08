@@ -12,6 +12,7 @@ import {
   refreshAccessToken,
   refreshToken,
   googleAuth,
+  appleAuth,
 } from '@/controllers/authController';
 import { authRateLimiter } from '@/middlewares/rateLimiter';
 import { validateRequest } from '@/middlewares/validateRequest';
@@ -26,6 +27,7 @@ import {
   resetPasswordSchema,
   refreshTokenSchema,
   googleAuthSchema,
+  appleAuthSchema,
 } from '@/schemas/authSchema';
 
 const router = Router();
@@ -35,6 +37,7 @@ router.use(authRateLimiter);
 router.post('/signup', validateRequest({ body: signupSchema }), signup);
 router.post('/login', validateRequest({ body: loginSchema }), login);
 router.post('/google', validateRequest({ body: googleAuthSchema }), googleAuth);
+router.post('/apple', validateRequest({ body: appleAuthSchema }), appleAuth);
 router.post(
   '/confirm-registration',
   validateRequest({ body: confirmRegistrationSchema }),

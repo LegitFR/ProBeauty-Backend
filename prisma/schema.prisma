@@ -23,6 +23,7 @@ model User {
   refreshToken  String?        @map("refresh_token")
   authProvider  String         @default("local") @map("auth_provider")
   googleId      String?        @unique @map("google_id")
+  appleId       String?        @unique @map("apple_id")
   addresses     Address[]
   bookings      Booking[]
   cart          Cart?

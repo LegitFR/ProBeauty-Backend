@@ -2,6 +2,7 @@ import type { Request, Response, NextFunction } from 'express';
 
 import {
   confirmEmailChange,
+  deleteUserAccount,
   getUserWithCommerce,
   initiateEmailChange,
   updateUserProfile,
@@ -88,6 +89,21 @@ export const confirmEmailChangeController = async (
       message: 'Email updated successfully',
       user: updatedUser,
     });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const deleteCurrentUser = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    if (!req.user) {
+      res.status(401).json({ success: false, message: 'Authentication required' });
+      return;
+    }
+
+    await deleteUserAccount(req.user.id);
+
+    res.status(200).json({ success: true, message: 'Account deleted successfully' });
   } catch (error) {
     next(error);
   }

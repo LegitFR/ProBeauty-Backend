@@ -5,6 +5,7 @@ import {
   updateCurrentUser,
   requestEmailChange,
   confirmEmailChangeController,
+  deleteCurrentUser,
 } from '@/controllers/userController';
 import { authenticate } from '@/middlewares/auth/authenticate';
 import { authRateLimiter } from '@/middlewares/rateLimiter';
@@ -23,6 +24,8 @@ router.use(authenticate);
 router.get('/me', getCurrentUser);
 
 router.patch('/me', validateRequest({ body: updateProfileSchema }), updateCurrentUser);
+
+router.delete('/me', deleteCurrentUser);
 
 router.post(
   '/change-email/request',

@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 import type { NextFunction, Request, Response } from 'express';
 
 import { prisma } from '@/configs/db';
+import { verifyAppleToken, findOrCreateAppleUser } from '@/services/appleAuthService';
 import {
   sendRegistrationOtpEmail,
   sendRegistrationSuccessEmail,
@@ -492,6 +493,44 @@ export const googleAuth = async (req: Request, res: Response): Promise<void> => 
     });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Google authentication failed';
+    res.status(401).json({ success: false, message: errorMessage });
+  }
+};
+
+export const appleAuth = async (req: Request, res: Response): Promise<void> => {
+  const { identityToken, nonce, fullName } = req.body as {
+    identityToken: string;
+    nonce?: string;
+    fullName?: string;
+  };
+
+  try {
+    const appleProfile = await verifyAppleToken(identityToken, nonce);
+    const user = await findOrCreateAppleUser(appleProfile, fullName);
+
+    const accessToken = generateAccessToken({ userId: user.id, role: user.role });
+    const refreshToken = generateRefreshToken({ userId: user.id });
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { refreshToken },
+    });
+
+    res.status(200).json({
+      success: true,
+      message: 'Apple authentication successful',
+      accessToken,
+      refreshToken,
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        role: user.role,
+      },
+    });
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : 'Apple authentication failed';
     res.status(401).json({ success: false, message: errorMessage });
   }
 };
